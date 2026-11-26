@@ -9,6 +9,8 @@ import AddTodoModal from '../AddTodoModal';
 import EditTodoModal from '../EditTodoModal';
 import DeleteTodoModal from '../DeleteTodoModal';
 import SyncStatus from '../SyncStatus';
+import MemoImportCard from '../MemoImportCard';
+import MemoImportModal from '../MemoImportModal';
 import { styles } from './styles';
 
 export default function TodoScreen() {
@@ -16,10 +18,11 @@ export default function TodoScreen() {
     todos, title, setTitle, countDone, progress,
     ready, loadError, saveError, retryLoad,
     online, syncStatus, syncError, pendingCount, syncNow,
-    addTodo, toggleTodo, editTodo, removeTodo,
+    addTodo, addImportedTodos, toggleTodo, editTodo, removeTodo,
   } = useHomeTodos();
 
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
@@ -69,6 +72,7 @@ export default function TodoScreen() {
           pendingCount={pendingCount}
           onRefresh={() => { void syncNow().catch(() => {}); }}
         />
+        <MemoImportCard onImport={() => setImporting(true)} />
         <TodoListSection
           todos={todos}
           onToggle={(id) => { void toggleTodo(id).catch(() => {}); }}
@@ -88,6 +92,12 @@ export default function TodoScreen() {
           onChangeTitle={setTitle}
           onClose={closeAddModal}
           onAdd={addTodo}
+        />
+      )}
+      {importing && (
+        <MemoImportModal
+          onClose={() => setImporting(false)}
+          onSave={addImportedTodos}
         />
       )}
       {!!editing && (

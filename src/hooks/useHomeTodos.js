@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  loadTodos, addStoredTodo, editStoredTodo, toggleStoredTodo, removeStoredTodo,
+  loadTodos, addStoredTodo, addStoredTodos, editStoredTodo, toggleStoredTodo, removeStoredTodo,
 } from '@/services/local/todoStorage';
 import useTodoSync from './useTodoSync';
 
@@ -88,6 +88,24 @@ export default function useHomeTodos() {
     }
   };
 
+  const addImportedTodos = async (titles) => {
+    if (!Array.isArray(titles) || titles.length === 0 || titles.length > 30) {
+      throw new Error('1~30개의 할 일을 선택해 주세요.');
+    }
+    const cleanTitles = titles.map((text) => typeof text === 'string' ? text.trim() : '');
+    if (cleanTitles.some((text) => !text || text.length > 120)) {
+      throw new Error('각 할 일은 1~120자로 입력해 주세요.');
+    }
+    const now = Date.now();
+    const imported = cleanTitles.map((itemTitle, index) => ({
+      id: `${now}-ocr-${index}-${Math.random().toString(36).slice(2, 12)}`,
+      title: itemTitle,
+      completed: false,
+    }));
+    await persistChange(() => addStoredTodos(imported));
+    return imported.length;
+  };
+
   const toggleTodo = (id) => persistChange(() => toggleStoredTodo(id));
   const editTodo = (id, nextTitle) => {
     const trimmed = nextTitle.trim();
@@ -107,6 +125,6 @@ export default function useHomeTodos() {
     syncError: sync.syncError,
     pendingCount: sync.pendingCount,
     syncNow: sync.syncNow,
-    addTodo, toggleTodo, editTodo, removeTodo,
+    addTodo, addImportedTodos, toggleTodo, editTodo, removeTodo,
   };
 }

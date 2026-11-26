@@ -33,6 +33,13 @@ export async function addStoredTodo(todo) {
   return insertRow(await getDatabase(), todo);
 }
 
+export async function addStoredTodos(todos) {
+  const db = await getDatabase();
+  return db.withExclusiveTransactionAsync(async (tx) => {
+    for (const todo of todos) await insertRow(tx, todo);
+  });
+}
+
 export async function editStoredTodo(id, title) {
   return updateTitle(await getDatabase(), id, title);
 }
