@@ -1,3 +1,4 @@
+// Firebase 앱·인증·Firestore를 초기화하고 익명 로그인 상태를 관리합니다.
 import AsyncStorage from 'expo-sqlite/kv-store';
 import { getApps, initializeApp } from 'firebase/app';
 import { getAuth, getReactNativePersistence, initializeAuth, signInAnonymously } from 'firebase/auth';
@@ -5,6 +6,7 @@ import { getFirestore } from 'firebase/firestore';
 
 let client = null;
 
+// 환경 변수를 검사하고 Firebase 클라이언트를 최초 한 번 초기화해 반환합니다.
 export function getFirebaseClient() {
   if (client) return client;
 
@@ -40,6 +42,7 @@ export function getFirebaseClient() {
   return client;
 }
 
+// 현재 인증 사용자가 없으면 Firebase 익명 로그인을 수행합니다.
 export async function ensureAnonymousSignIn() {
   const { auth } = getFirebaseClient();
   await auth.authStateReady();

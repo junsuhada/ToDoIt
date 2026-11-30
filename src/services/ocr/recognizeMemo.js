@@ -1,5 +1,7 @@
+// 사진을 온디바이스 ML Kit으로 인식하고 할 일 후보 및 처리 시간을 반환합니다.
 import { parseOcrCandidates } from '@/utils/ocrCandidates.mjs';
 
+// 이미지 URI를 한국어·영어 OCR로 읽어 문장 후보 목록과 소요 시간을 생성합니다.
 export async function recognizeMemo(uri, detector = 'korean') {
   if (typeof uri !== 'string' || !uri.trim()) {
     throw new Error('인식할 사진을 불러오지 못했습니다. 다시 촬영하거나 선택해 주세요.');
